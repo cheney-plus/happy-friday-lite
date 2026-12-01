@@ -310,7 +310,6 @@ const SOURCE_COLORS = {
   title: '#10b981',
   fim: '#3b82f6',
   note: '#8b5cf6',
-  harness: '#0ea5e9',
   unknown: '#9ca3af'
 }
 
@@ -325,7 +324,6 @@ function sourceLabel(src) {
     rag: 'sourceRag',
     title: 'sourceTitle',
     note: 'sourceNote',
-    harness: 'sourceHarness',
     unknown: 'sourceUnknown'
   }
   const key = map[src] || 'sourceUnknown'

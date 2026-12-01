@@ -101,10 +101,6 @@ An Electron + Vue 3 desktop personal knowledge assistant that combines an AI age
 
 ![Automated tasks](docs/resource/6.png)
 
-### DeepSeek Harness
-
-![DeepSeek Harness](docs/resource/7.png)
-
 ### Settings
 
 ![Settings and feature overview](docs/resource/8.png)

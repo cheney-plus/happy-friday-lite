@@ -101,10 +101,6 @@
 
 ![自动化任务](docs/resource/6.png)
 
-### DeepSeek Harness
-
-![DeepSeek Harness](docs/resource/7.png)
-
 ### 设置
 
 ![设置与功能介绍](docs/resource/8.png)

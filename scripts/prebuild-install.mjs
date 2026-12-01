@@ -11,12 +11,22 @@
 //   node prebuild-install.mjs <arch>               backward compat: Linux <arch> (for existing electron:build scripts)
 //   node prebuild-install.mjs <platform> <arch>    explicit, e.g. linux x64 / darwin arm64 / win32 x64
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, rmSync, mkdtempSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { koffiNativeSpec, nativePackageInstalled } from './koffi-native.cjs'
 import { sharpNativePackageInstalled, sharpNativeSpecs } from './sharp-native.cjs'
 import { runtimePackageInstalled, targetRuntimeSpecs } from './native-runtime.cjs'
+
+function nativePackageInstalled(nodeModules, { name, version, marker, markers }) {
+  const required = markers || (marker ? [marker] : [])
+  try {
+    const dir = join(nodeModules, name)
+    return JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version === version
+      && required.every(file => existsSync(join(dir, file)))
+  } catch {
+    return false
+  }
+}
 
 const a1 = process.argv[2]
 const a2 = process.argv[3]
@@ -37,20 +47,12 @@ const nativePackages = [
     isInstalled: (root, spec, packageDirName = spec.name) =>
       nativePackageInstalled(root, { ...spec, name: packageDirName }),
   },
-  {
-    ...koffiNativeSpec('node_modules', platform, arch),
-    isInstalled: (root, spec, packageDirName = spec.name) =>
-      nativePackageInstalled(root, { ...spec, name: packageDirName }),
-  },
   ...sharpNativeSpecs('node_modules', platform, arch).map(spec => ({
     ...spec,
     isInstalled: sharpNativePackageInstalled,
   })),
   ...targetRuntimeSpecs('node_modules', platform, arch)
-    .filter(spec => ![
-      `@zvec/bindings-${platform}-${arch}`,
-      `@koromix/koffi-${platform}-${arch}`,
-    ].includes(spec.name))
+    .filter(spec => spec.name !== `@zvec/bindings-${platform}-${arch}`)
     .map(spec => ({ ...spec, isInstalled: runtimePackageInstalled })),
 ]
 

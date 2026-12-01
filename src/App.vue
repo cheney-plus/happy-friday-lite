@@ -7,10 +7,9 @@
         <div class="content-wrapper">
           <router-view v-slot="{ Component }">
             <keep-alive :max="8">
-              <component v-if="!isHarnessRoute" :is="Component" :key="routerViewKey" />
+              <component :is="Component" :key="routerViewKey" />
             </keep-alive>
           </router-view>
-          <DeepSeekHarness v-if="hasVisitedHarness" v-show="isHarnessRoute" />
         </div>
       </main>
     </div>
@@ -22,7 +21,6 @@
 <script setup>
 import Sidebar from '@/components/layout/Sidebar.vue';
 import TabBar from '@/components/layout/TabBar.vue';
-import DeepSeekHarness from '@/views/harness/DeepSeekHarness.vue';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useAppStore, useTabStore } from '@/store';
 import { electronService } from '@/services/electron';
@@ -46,8 +44,6 @@ const { currentMode, initTheme, setTheme: applyThemeFromConfig } = useTheme();
 const isShareView = computed(() => route.meta?.share === true || !isElectronEnvironment());
 // 启动时是否有排队的系统打开文件请求待处理（期间显示遮罩避免首页闪现）
 const startupOpening = ref(isElectronEnvironment());
-const isHarnessRoute = computed(() => route.name === 'harness');
-const hasVisitedHarness = ref(false);
 const routerViewKey = computed(() => {
   if (route.meta?.share) return route.fullPath;
   if (typeof route.query.__tab === 'string' && route.query.__tab) return route.query.__tab;
@@ -83,14 +79,6 @@ async function handleOsOpenFile(filePath) {
   } catch (_e) { /* 落入系统默认程序兜底 */ }
   electronService.invoke('kb-open-file-external', { filePath }).catch(() => {});
 }
-
-watch(
-  () => route.name,
-  (name) => {
-    if (name === 'harness') hasVisitedHarness.value = true;
-  },
-  { immediate: true }
-);
 
 watch(
   () => route.fullPath,

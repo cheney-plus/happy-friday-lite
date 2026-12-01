@@ -22,7 +22,7 @@ concurrency:
 jobs:
   # ──────────────────────────────────────────────────────────────────────
   # Linux 构建（x64 + arm64）
-  # 每个架构使用对应的原生 runner。node-pty 等依赖包含原生二进制，
+  # 每个架构使用对应的原生 runner。原生依赖包含平台相关二进制，
   # 不能从 x64 runner 交叉打包到 ARM64。
   # ──────────────────────────────────────────────────────────────────────
   build-linux:
@@ -87,11 +87,8 @@ jobs:
           sudo apt-get install -y libarchive-tools
 
       - name: Install npm dependencies
-        # dsh currently declares a Linux-only native package as a direct dependency.
-        # --force lets npm install the remaining dependencies on every runner OS.
-        run: npm ci --legacy-peer-deps --force
+        run: npm ci --legacy-peer-deps
         env:
-          # node-gyp bundled by node-pty still imports distutils, removed in Python 3.12.
           npm_config_python: ${{ steps.setup-python.outputs.python-path }}
 
       - name: Build frontend
@@ -173,7 +170,7 @@ jobs:
         shell: bash
 
       - name: Install npm dependencies
-        run: npm ci --legacy-peer-deps --force
+        run: npm ci --legacy-peer-deps
 
       - name: Build frontend
         run: npm run build
@@ -189,22 +186,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
 
       - name: Install Windows native bindings
-        run: |
-          node scripts/prebuild-install.mjs win32 x64
-          node scripts/fix-dsh-directory-picker-electron.mjs
-          node scripts/fix-dsh-directory-picker-electron.mjs --check
-
-      - name: Verify Windows node-pty prebuilds
-        # node-pty 1.2.0-beta.15: pty.node is the Unix-only native module and is
-        # NOT shipped for win32. Windows loads conpty.node +
-        # conpty_console_list.node plus the conpty/ helpers (dll + OpenConsole.exe).
-        run: |
-          node -e "const fs=require('fs'); for (const file of ['conpty.node','conpty_console_list.node','conpty/conpty.dll','conpty/OpenConsole.exe']) { const filename='node_modules/node-pty/prebuilds/win32-x64/'+file; if (!fs.existsSync(filename)) throw new Error('Missing '+filename); }"
+        run: node scripts/prebuild-install.mjs win32 x64
 
       - name: Build Electron app (Windows x64)
-        # node-pty 1.2.0-beta.15 ships Electron-compatible Node-API prebuilds for
-        # Windows x64. Rebuilding it invokes node-gyp unnecessarily and fails
-        # on newer GitHub Windows images when detecting Visual Studio.
         run: npx electron-builder --win --x64 --config.npmRebuild=false
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -271,7 +255,7 @@ jobs:
         shell: bash
 
       - name: Install npm dependencies
-        run: npm ci --legacy-peer-deps --force
+        run: npm ci --legacy-peer-deps
         env:
           npm_config_python: ${{ steps.setup-python.outputs.python-path }}
 

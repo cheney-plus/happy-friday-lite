@@ -66,7 +66,7 @@ function saveStore(store) {
  *   - completionTokens: 输出 token 数
  *   - totalTokens: 总 token 数
  *   - reasoningTokens: 思考 token 数（可选）
- *   - source: 调用来源（chat / note / agent / rag / title / fim / harness）
+ *   - source: 调用来源（chat / note / agent / rag / title / fim）
  */
 export function recordUsage(record) {
   if (!record) return
@@ -143,8 +143,7 @@ export function getUsageStats(range = 'all') {
     ['chat', { source: 'chat', promptTokens: 0, completionTokens: 0, totalTokens: 0, requests: 0 }],
     ['agent', { source: 'agent', promptTokens: 0, completionTokens: 0, totalTokens: 0, requests: 0 }],
     ['rag', { source: 'rag', promptTokens: 0, completionTokens: 0, totalTokens: 0, requests: 0 }],
-    ['note', { source: 'note', promptTokens: 0, completionTokens: 0, totalTokens: 0, requests: 0 }],
-    ['harness', { source: 'harness', promptTokens: 0, completionTokens: 0, totalTokens: 0, requests: 0 }]
+    ['note', { source: 'note', promptTokens: 0, completionTokens: 0, totalTokens: 0, requests: 0 }]
   ])
 
   for (const r of records) {
@@ -187,7 +186,7 @@ export function getUsageStats(range = 'all') {
     d.totalTokens += r.totalTokens
     d.requests += 1
 
-    // 来源聚合：标题归并到对话，笔记 AI/FIM 归并到笔记，所有 DSH 别名归并到 Harness。
+    // 来源聚合：标题归并到对话，笔记 AI/FIM 归并到笔记。
     const src = normalizeUsageSource(r.source)
     if (!sourceMap.has(src)) {
       sourceMap.set(src, { source: src, promptTokens: 0, completionTokens: 0, totalTokens: 0, requests: 0 })
@@ -227,12 +226,6 @@ function normalizeUsageSource(source) {
     case 'note_ai':
     case 'fim':
       return 'note'
-    case 'dsh':
-    case 'harness':
-    case 'deepseek-harness':
-    case 'deepseek_harness':
-    case 'deepseekharness':
-      return 'harness'
     default:
       return source || 'chat'
   }

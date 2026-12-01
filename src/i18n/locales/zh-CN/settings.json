@@ -68,8 +68,6 @@
   "knowledgeModuleDesc": "管理个人知识库",
   "scheduleModuleDesc": "安排日程与待办",
   "automationModuleDesc": "创建和管理自动化任务",
-  "harnessModule": "DeepSeek Harness",
-  "harnessModuleDesc": "使用 DeepSeek 编程助手",
   "historyModule": "历史记录",
   "historyModuleDesc": "查看历史对话记录",
   "scheduleModule": "日程",

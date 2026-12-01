@@ -14,12 +14,6 @@ function optionalSpec(nodeModules, owner, name, markers) {
   return { owner, name, version, markers: Array.isArray(markers) ? markers : [markers] };
 }
 
-function requireBuiltinSuffix(platform, arch) {
-  if (platform === 'linux') return `${platform}-${arch}-gnu`;
-  if (platform === 'win32') return `${platform}-${arch}-msvc`;
-  return `${platform}-${arch}`;
-}
-
 function targetRuntimeSpecs(nodeModules, platform, arch) {
   const specs = [];
   const add = spec => { if (spec) specs.push(spec); };
@@ -29,33 +23,6 @@ function targetRuntimeSpecs(nodeModules, platform, arch) {
     '@zvec/zvec',
     `@zvec/bindings-${platform}-${arch}`,
     'zvec_node_binding.node',
-  ));
-  add(optionalSpec(
-    nodeModules,
-    'koffi',
-    `@koromix/koffi-${platform}-${arch}`,
-    `${platform}_${arch}/koffi.node`,
-  ));
-
-  const systemName = `@deepseek-ai/node-addon-system-${platform}-${arch}`;
-  const systemMarkers = platform === 'linux'
-    ? ['bin/landlock-run', 'bin/glibc/system.node', 'bin/musl/system.node']
-    : ['bin/system.node'];
-  add(optionalSpec(nodeModules, '@deepseek-ai/node-addon-system', systemName, systemMarkers));
-
-  const requireBuiltinPlatform = requireBuiltinSuffix(platform, arch);
-  add(optionalSpec(
-    nodeModules,
-    'node-addon-require-builtin',
-    `node-addon-require-builtin-${requireBuiltinPlatform}`,
-    `prebuilt/${requireBuiltinPlatform}-napi-v9.node`,
-  ));
-
-  add(optionalSpec(
-    nodeModules,
-    '@vscode/ripgrep',
-    `@vscode/ripgrep-${platform}-${arch}`,
-    `bin/${platform === 'win32' ? 'rg.exe' : 'rg'}`,
   ));
 
   if (platform === 'linux') {
@@ -115,7 +82,6 @@ function restoreTargetRuntimePackages(sourceNodeModules, destinationNodeModules,
 
 module.exports = {
   readManifest,
-  requireBuiltinSuffix,
   restoreTargetRuntimePackages,
   runtimePackageInstalled,
   targetRuntimeSpecs,

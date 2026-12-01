@@ -68,8 +68,6 @@
   "knowledgeModuleDesc": "Manage your knowledge base",
   "scheduleModuleDesc": "Plan your schedule and tasks",
   "automationModuleDesc": "Create and manage automated tasks",
-  "harnessModule": "DeepSeek Harness",
-  "harnessModuleDesc": "Use the DeepSeek coding assistant",
   "historyModule": "History",
   "historyModuleDesc": "Review past conversations",
   "scheduleModule": "Schedule",

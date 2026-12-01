@@ -385,8 +385,7 @@ export function registerAgentCommands(mainWindow) {
       } else {
         result = await stopLocalMcpServer()
       }
-      // 保留 stopLocalMcpServer 返回的 keptAlive / consumers，
-      // 渲染进程据此提示 DeepSeek Harness 正在占用本机 MCP 服务。
+      // 合并启停结果与本机 MCP 最新状态，供渲染进程更新界面
       return { ...result, ...getLocalMcpStatus() }
     } catch (e) {
       log.error(`mcp-local-toggle 失败: ${e.message}`)

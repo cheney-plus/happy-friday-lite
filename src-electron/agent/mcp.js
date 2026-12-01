@@ -475,7 +475,6 @@ function buildLocalServer() {
 
 let localHttpServer = null
 let localPort = null
-const internalConsumers = new Set()
 const localHttpSockets = new Set()
 
 function getConfiguredPort() {
@@ -611,9 +610,6 @@ export async function startLocalMcpServer({ persist = true } = {}) {
  */
 export async function stopLocalMcpServer() {
   persistLocalConfig({ port: localPort, enabled: false })
-  if (internalConsumers.size > 0) {
-    return { success: true, keptAlive: true, consumers: [...internalConsumers] }
-  }
   if (!localHttpServer) {
     return { success: true }
   }
@@ -627,31 +623,6 @@ export async function stopLocalMcpServer() {
   localHttpServer = null
   localHttpSockets.clear()
   log.info('本机 MCP 服务已停止')
-  return { success: true }
-}
-
-export async function acquireLocalMcpServer(consumer) {
-  if (!consumer || typeof consumer !== 'string') {
-    throw new Error('MCP internal consumer name is required')
-  }
-  internalConsumers.add(consumer)
-  try {
-    return await startLocalMcpServer({ persist: false })
-  } catch (error) {
-    internalConsumers.delete(consumer)
-    throw error
-  }
-}
-
-export async function releaseLocalMcpServer(consumer) {
-  internalConsumers.delete(consumer)
-  if (internalConsumers.size > 0 || loadConfig()?.mcp?.localEnabled) {
-    return { success: true, keptAlive: true }
-  }
-  if (!localHttpServer) return { success: true }
-  await new Promise((resolve) => localHttpServer.close(() => resolve()))
-  localHttpServer = null
-  log.info('本机 MCP 服务已停止（无活跃消费者）')
   return { success: true }
 }
 

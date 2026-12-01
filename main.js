@@ -14,7 +14,6 @@ import { initLogger, setLoggingEnabled } from './src-electron/logger.js'
 import { startShareServer, stopShareServer } from './src-electron/shareServer.js'
 import { startAutomationScheduler, stopAutomationScheduler } from './src-electron/automation.js'
 import { startReminderScheduler, stopReminderScheduler } from './src-electron/scheduleReminder.js'
-import { stopHarnessSidecar } from './src-electron/harness/index.js'
 import { initOfficeSession, shutdownOfficeHost } from './src-electron/office/office-session.js'
 import { registerOfficeIpc } from './src-electron/office/office-ipc.js'
 import { isHeadlessExportRun, runHeadlessExportEntry } from './src-electron/office/office-headless.js'
@@ -360,7 +359,6 @@ app.on('before-quit', (event) => {
   Promise.allSettled([
     import('./src-electron/agent/mcp.js')
       .then(({ closeAgentMcpConnections }) => closeAgentMcpConnections()),
-    stopHarnessSidecar(),
     Promise.resolve(shutdownOfficeHost()),
     Promise.resolve(stopObsidianScheduler())
   ]).finally(() => {

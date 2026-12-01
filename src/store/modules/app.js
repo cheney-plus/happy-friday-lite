@@ -21,7 +21,6 @@ export const useAppStore = defineStore('app', {
       knowledge: true,
       schedule: true,
       automation: true,
-      harness: true,
       history: true
     },
   }),
@@ -59,7 +58,6 @@ export const useAppStore = defineStore('app', {
         knowledge: modules.knowledge !== false,
         schedule: modules.schedule !== false,
         automation: modules.automation !== false,
-        harness: modules.harness !== false,
         history: modules.history !== false
       }
     },

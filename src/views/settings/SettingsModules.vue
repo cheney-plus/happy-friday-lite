@@ -561,8 +561,6 @@ const goBack = () => router.push('/settings');
 .module-chip-schedule { color: #d97706; }
 .preview-item-automation,
 .module-chip-automation { color: #4f46e5; }
-.preview-item-harness,
-.module-chip-harness { color: #7c3aed; }
 .preview-item-history,
 .module-chip-history { color: #b45309; }
 .preview-item-settings { color: var(--text-secondary); }

@@ -30,11 +30,9 @@ function fixture(t) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const source = path.join(root, 'source');
   const destination = path.join(root, 'app', 'resources', 'app', 'node_modules');
-  const optional = {
-    '@deepseek-ai/node-addon-system-linux-arm64': '0.1.2',
-  };
-  writeJson(path.join(destination, '@deepseek-ai/node-addon-system/package.json'), {
-    name: '@deepseek-ai/node-addon-system', optionalDependencies: optional,
+  writeJson(path.join(destination, '@zvec/zvec/package.json'), {
+    name: '@zvec/zvec',
+    optionalDependencies: { '@zvec/bindings-linux-arm64': '0.5.0' },
   });
   return { root, source, destination };
 }
@@ -50,21 +48,21 @@ test('restores all marker files for a target runtime package', t => {
 
 test('recursively removes foreign platform packages nested under entry packages', t => {
   const { destination } = fixture(t);
-  const foreign = path.join(destination, '@deepseek-ai/node-addon-system/node_modules/@deepseek-ai/node-addon-system-darwin-arm64');
-  writeJson(path.join(foreign, 'package.json'), { name: '@deepseek-ai/node-addon-system-darwin-arm64' });
+  const foreign = path.join(destination, '@zvec/zvec/node_modules/@zvec/bindings-darwin-arm64');
+  writeJson(path.join(foreign, 'package.json'), { name: '@zvec/bindings-darwin-arm64' });
   pruneNodeModules(destination, 'linux', 'arm64', []);
   assert.equal(fs.existsSync(foreign), false);
 });
 
-test('keeps the node-pty prebuild when a source build exists', t => {
+test('keeps the prebuild when a source build exists', t => {
   const { destination } = fixture(t);
-  const pty = path.join(destination, 'node-pty');
-  fs.mkdirSync(path.join(pty, 'build/Release'), { recursive: true });
-  fs.mkdirSync(path.join(pty, 'prebuilds/linux-arm64'), { recursive: true });
-  fs.writeFileSync(path.join(pty, 'build/Release/pty.node'), 'compatible');
-  fs.writeFileSync(path.join(pty, 'prebuilds/linux-arm64/pty.node'), 'incompatible');
+  const pkg = path.join(destination, 'native-pkg');
+  fs.mkdirSync(path.join(pkg, 'build/Release'), { recursive: true });
+  fs.mkdirSync(path.join(pkg, 'prebuilds/linux-arm64'), { recursive: true });
+  fs.writeFileSync(path.join(pkg, 'build/Release/pty.node'), 'compatible');
+  fs.writeFileSync(path.join(pkg, 'prebuilds/linux-arm64/pty.node'), 'incompatible');
   pruneNodeModules(destination, 'linux', 'arm64', []);
-  assert.equal(fs.existsSync(path.join(pty, 'prebuilds/linux-arm64')), true);
+  assert.equal(fs.existsSync(path.join(pkg, 'prebuilds/linux-arm64')), true);
 });
 
 test('artifact audit rejects foreign binaries', t => {
@@ -72,7 +70,7 @@ test('artifact audit rejects foreign binaries', t => {
   const specs = targetRuntimeSpecs(destination, 'linux', 'arm64');
   writePackage(source, specs[0]);
   restoreTargetRuntimePackages(source, destination, 'linux', 'arm64');
-  const native = path.join(destination, 'node-pty/prebuilds/linux-arm64/pty.node');
+  const native = path.join(destination, 'native-pkg/prebuilds/linux-arm64/pty.node');
   fs.mkdirSync(path.dirname(native), { recursive: true });
   const elf = Buffer.alloc(128);
   elf.write('7f454c46', 0, 'hex');

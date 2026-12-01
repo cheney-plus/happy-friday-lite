@@ -84,8 +84,8 @@ sql.js 内存库 + 防抖落盘。**每条写操作（INSERT/UPDATE/DELETE）之
 
 1. `resources/office/` 是 `vendor/happyoffice` 子模块的**构建产物**（`npm run office:build` 生成），严禁手改；改 Office 功能去 vendor 子模块
 2. `package.json` 的 `build.files` 是显式白名单：新增运行时必需的根目录文件/资源必须同步加入，否则打包含不上
-3. `postinstall` 里的修复脚本（fix-langgraph-sdk、fix-dsh-directory-picker-electron、dedupe-nested-deps）是必需的补丁，**不要删除或跳过**
-4. 原生模块（sharp、@zvec、@deepseek-ai/*）是平台相关 optionalDependencies，不能跨架构打包；改动后跑 `node scripts/verify-packaged-native-modules.mjs x64`
+3. `postinstall` 里的修复脚本（fix-langgraph-sdk）是必需的补丁，**不要删除或跳过**
+4. 原生模块（sharp、@zvec）是平台相关 optionalDependencies，不能跨架构打包；改动后跑 `node scripts/verify-packaged-native-modules.mjs x64`
 5. `preload.cjs` 必须保持 CJS（.cjs 后缀），主进程/渲染进程均为 ESM（`"type": "module"`）
 6. 不要在渲染进程代码里引用 Node API 或 electron 模块
 
