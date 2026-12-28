@@ -1,5 +1,6 @@
 import { Notification } from 'electron'
 import { loadConfig } from './config.js'
+import { resolveSystemLanguage } from './types.js'
 import { getScheduleEvents } from './db.js'
 
 // 日程到期提醒调度器：
@@ -58,7 +59,7 @@ function formatDueLabel(date) {
 
 function showNotification(ev, point, cfg) {
   if (!Notification.isSupported()) return
-  const isZh = (cfg.language || 'zh-CN').startsWith('zh')
+  const isZh = (cfg.language || resolveSystemLanguage()).startsWith('zh')
   let body
   if (point.type === 'due') {
     body = isZh ? '该日程已到到期时间' : 'This schedule is due now'

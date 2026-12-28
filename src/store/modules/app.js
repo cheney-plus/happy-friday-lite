@@ -1,9 +1,10 @@
 import { defineStore } from 'pinia'
+import { initialLocale } from '@/i18n'
 
 export const useAppStore = defineStore('app', {
   state: () => ({
     sidebarVisible: true,
-    language: 'zh-CN',
+    language: initialLocale,
     theme: 'light',
     loading: false,
     noteFimCompletion: true,

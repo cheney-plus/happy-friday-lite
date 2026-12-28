@@ -16,12 +16,27 @@ for (const path in modules) {
   }
 }
 
+// 初始语言跟随系统语言环境：中文环境用中文，其余环境回退英文
+function detectBrowserLocale() {
+  const candidates = typeof navigator !== 'undefined'
+    ? [navigator.language, ...(navigator.languages || [])]
+    : []
+  const locale = candidates.find(Boolean) || ''
+  return /^zh(?:$|[-_])/i.test(locale) ? 'zh-CN' : 'en-US'
+}
+
+export const initialLocale = detectBrowserLocale()
+
 export const i18n = createI18n({
   legacy: false,
-  locale: 'zh-CN',
+  locale: initialLocale,
   fallbackLocale: 'en-US',
   messages
 })
+
+if (typeof document !== 'undefined') {
+  document.documentElement.setAttribute('lang', initialLocale)
+}
 
 export function setI18nLanguage(lang) {
   i18n.global.locale.value = lang

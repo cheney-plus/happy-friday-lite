@@ -3,6 +3,7 @@ import { fileURLToPath } from 'url'
 import path from 'path'
 import fs from 'fs'
 import { setDataDir as setConfigDataDir } from './src-electron/config.js'
+import { setSystemLocaleFallback } from './src-electron/types.js'
 import { setDataDir as setDbDataDir, initDb, closeDb } from './src-electron/db.js'
 import { registerCommands } from './src-electron/commands.js'
 import { registerNoteImageScheme, initNoteImages } from './src-electron/note-images.js'
@@ -209,6 +210,8 @@ function createWindow() {
 
 app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return
+  // 系统语言兜底：无 LANG / LC_* 环境变量时按系统语言决定默认界面语言
+  setSystemLocaleFallback(app.getLocale())
   // happyfriday-office CLI 的 headless 导出请求：跳过全部常规初始化，
   // 隐藏窗口渲染一次导出后退出（office-headless.js 内部负责 app.exit）
   if (headlessExportRun) {

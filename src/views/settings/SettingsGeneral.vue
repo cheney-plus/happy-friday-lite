@@ -637,7 +637,7 @@ import { useI18n } from 'vue-i18n';
 import { useAppStore } from '@/store';
 import { useTheme } from '@/utils/theme';
 import { electronService } from '@/services/electron';
-import { setI18nLanguage } from '@/i18n';
+import { setI18nLanguage, initialLocale } from '@/i18n';
 import { sidebarModuleConfig } from '@/config/menu';
 import packageJson from '../../../package.json';
 
@@ -663,7 +663,7 @@ const langOptions = computed(() => [
   { value: 'en-US', label: t('settings.langEnUS') }
 ]);
 
-const currentLanguage = ref(appStore.language || 'zh-CN');
+const currentLanguage = ref(appStore.language || initialLocale);
 
 const fontSizeOptions = computed(() => [
   { value: 14, label: t('settings.fontSizeSmall') },
@@ -678,7 +678,7 @@ const currentThemeLabel = computed(() => {
 
 const currentLangLabel = computed(() => {
   const option = langOptions.value.find(opt => opt.value === currentLanguage.value);
-  return option?.label || t('settings.langZhCN');
+  return option?.label || t('settings.langEnUS');
 });
 
 const settings = reactive({
@@ -1463,7 +1463,7 @@ onMounted(() => {
   document.addEventListener('keydown', handleKeydown);
   initTheme();
   settings.displayMode = currentMode.value;
-  currentLanguage.value = appStore.language || 'zh-CN';
+  currentLanguage.value = appStore.language || initialLocale;
   electronService.invoke('get-config').then((config) => {
     if (config) {
       runtimeLogsEnabled.value = config.runtimeLogsEnabled !== false;
